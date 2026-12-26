@@ -1,111 +1,58 @@
 # Santa Lens v1 — Elf Calculator Observatory
 
-A local-first submission lens for the **Santa 2026 Elf Calculator** challenge. Drop in a submission and a puzzles file, and Santa Lens replays every program in a Web Worker, traces each target through the instruction graph, and shows where the instructions actually go.
-
-Santa Lens is a self-contained Vite + React + TypeScript app. Its analysis engine lives inside the project at `src/engine/`, so there is no external package or workspace link to set up.
+A local-first submission lens for the **Santa 2026 Elf Calculator** challenge. Drop in a submission and a puzzles file, and Santa Lens replays every program, traces each target through the instruction graph, and shows where the instructions actually go.
 
 ![Santa Lens overview — Aurora Observatory](assets/overview.png)
 
-## Run
+## What Santa Lens does
 
-```bash
-cd Santa-Lens-v1
-npm install       # only needed if node_modules is missing
-npm run dev       # http://localhost:5173
-npm run build     # type-check + production bundle into dist/
-npm run preview   # serve dist/
-npm run typecheck
-```
+**Replay and validate.** Every submitted program is executed instruction by instruction with full legality checks. Santa Lens reports whether each puzzle is valid, covers all targets, stays within the value limit and register rules, and surfaces grouped issues when something goes wrong.
 
-The landing page includes a **Try the demo dataset** shortcut that loads `public/demo/{submission,puzzles}.csv`. To see the `family` and `design_tier` badges, load a puzzles file that includes those columns (such as `practice_puzzles.csv`) alongside a matching submission. No puzzle values are hardcoded; everything is parsed from the uploaded or demo files at runtime.
+**Explain the score.** The Overview breaks the submission down into total score, lower bound, headroom, target-to-target reuse and multi-target serving. It pairs those headline numbers with a headroom histogram, instructions-per-target distribution, an instructions-versus-targets dot plot, and a filterable, sortable puzzle table.
+
+**Inspect every target.** Each puzzle opens into a dedicated lens:
+
+- **Targets** — per-target build cost, own versus shared instructions, dependency depth and usage counts, with CSV export.
+- **Build graph** — an interactive dependency graph that traces a target back through every helper and starting value it depends on.
+- **Reuse** — a matrix showing which targets are built inside other targets' programs, and which helpers act as the strongest hubs.
+- **Program** — a readable stream of the submitted instructions with per-step detail.
+- **Structure** — register pressure over time, helper lifetimes and the values reused across multiple targets.
+
+**Read practice metadata.** When the puzzles file carries practice-set columns, puzzles and the Overview display `family` and `design_tier` badges. The `lower_bound` is computed from the target and starting-value sets so both datasets are treated identically. No puzzle values are hardcoded anywhere; everything comes from the files loaded at runtime.
+
+**Compare two submissions.** Load an optional second submission against the same puzzle set to see A/B totals, net delta, per-puzzle differences, sharing changes and coverage gaps.
+
+**Learn the rules in context.** A concise Handbook covers operations, registers, limits and submission shape; the Glossary defines every metric, family and tier; the Privacy page documents the local-first contract alongside live proof from the current session.
+
+**Work quickly.** Drag and drop CSV files, try the built-in demo dataset, jump anywhere with the `⌘K` / `Ctrl+K` command palette, export an analysis or target table, and switch between the dark Aurora and light Daybreak themes.
+
+## Pages
+
+| Page | Purpose |
+| --- | --- |
+| Landing | Load `submission.csv`, `puzzles.csv` and an optional compare submission, or open the demo dataset |
+| Overview | Submission-wide KPIs, charts and the puzzle table |
+| Puzzle lens | Targets, build graph, reuse matrix, program stream and register structure for one puzzle |
+| Compare | A/B diff of two submissions on the same puzzle set |
+| Handbook | Short Santa 2026 Elf Calculator rules reference |
+| Glossary | Definitions for metrics, families, design tiers and dataset fields |
+| Privacy | The privacy contract with a live request, storage and cookie counter |
+
+If a session is empty, analysis and puzzle links return to the landing page so files can be loaded first.
 
 ## Design direction — Aurora Observatory
 
-- **Dark-first Aurora Observatory**: midnight-navy surfaces, frosted glass panels, aurora-green / frost-cyan / gold accents, Geist + JetBrains Mono bundled locally via `@fontsource-variable`.
-- **Daybreak** light theme toggled from the top bar (in memory only).
-- Built with **shadcn/ui (Nova preset, Radix base) + Tailwind v4** — sidebar, breadcrumb, command palette, dialog, tabs, table, tooltip, sonner and chart primitives — plus Tremor-inspired KPI tiles and histogram / dot-plot / cost-bar compositions rendered with Recharts.
-- Four bespoke visualisations — target build graph, program stream, reuse matrix and register-pressure structure — are styled on the same Aurora tokens.
+Santa Lens uses a dark-first north-pole observatory aesthetic: midnight-navy surfaces, frosted glass panels, aurora-green and frost-cyan signals, and restrained gold highlights. Geist and JetBrains Mono are bundled locally for interface and numeric type. A **Daybreak** light theme offers the same layout with cool daylight surfaces.
 
-## Routes
+The interface is composed with shadcn/ui (Nova preset) and Tailwind CSS, using Tremor-inspired KPI tiles and Recharts histograms, dot plots and cost bars. Four purpose-built visualisations — the target build graph, program stream, reuse matrix and register-pressure structure — share the same Aurora tokens.
 
-| Hash route | Page |
-| --- | --- |
-| `#/` | Landing / file drop (`submission.csv`, `puzzles.csv`, optional compare submission) |
-| `#/analysis` | Overview: KPIs, histograms, dot plot, puzzle table with family / tier badges |
-| `#/analysis/:id/:tab/:target?` | Puzzle lens: `targets`, `build`, `reuse`, `program`, `structure` |
-| `#/compare/:id?` | A/B compare of two submissions on the same puzzle set |
-| `#/handbook` | Short Santa 2026 rules reference |
-| `#/glossary` | Metric, family, tier and dataset-field definitions |
-| `#/privacy` | Privacy contract + live proof (request counter, storage, cookies) |
+## Private by design
 
-`⌘K` / `Ctrl+K` opens the quick-jump command palette; `Esc` closes it. If a session is empty, `#/analysis...` URLs fall back to the landing page.
+- Files are read with the File API into memory and analysed inside a dedicated Web Worker. Nothing is uploaded to a server.
+- **No persistence, no telemetry.** No `localStorage`, `sessionStorage`, `IndexedDB` or cookies are written. Theme, sidebar and session state live in memory only and reset on reload.
+- The Privacy page reads live request, storage and cookie counters from the current tab so the contract can be checked directly.
+- Clearing the session terminates both workers, drops all in-memory state and returns to the landing page. Exporting JSON or CSV is the only way analysis data leaves the tab, and only on request.
 
-## Privacy contract
+## Under the hood
 
-- Files are read with the File API into memory; analysis runs in a dedicated module Web Worker.
-- **No upload, no persistence, no telemetry.** No `localStorage`, `sessionStorage`, `IndexedDB` or cookies are written by the app. Theme, sidebar and session state live in React state only and reset on reload.
-- The sidebar writes no cookies, Sonner runs without a theme-storage library, and `src/theme.tsx` toggles the `dark` class directly on `<html>`.
-- `src/lib/netwatch.ts` wraps `fetch` / `XMLHttpRequest` with a request counter so the Privacy page can show live outbound requests. Loading the bundled demo files counts; analysing local files does not.
-- Clearing the session (sidebar footer) terminates both workers, drops all in-memory state and returns to `#/`.
-
-## Deploy on Vercel
-
-`vercel.json` pins the Vite build: `npm install`, `npm run build`, output `dist`.
-
-### Dashboard
-
-1. Import the repository at `https://vercel.com/new`.
-2. Set **Root Directory** to `Santa-Lens-v1`.
-3. Keep **Framework Preset** as `Vite`; install, build and output settings come from `vercel.json`.
-4. Use **Node.js 22.x** (Project Settings → General) and click **Deploy**.
-
-All routes use the URL hash (`#/...`), so no SPA rewrites are needed. Demo files under `public/demo/` are copied to `dist/demo/`.
-
-### CLI
-
-```powershell
-cd Santa-Lens-v1
-npx vercel login
-npx vercel --prod
-```
-
-## Analysis engine
-
-`src/engine/` contains the deterministic TypeScript implementation used by the worker and UI:
-
-| File | Responsibility |
-| --- | --- |
-| `csv.ts` | RFC 4180 CSV parser and table conversion |
-| `parse.ts` | Submission program parsing and puzzle-set parsing (`family`, `design_tier`, `lower_bound` supported when present) |
-| `replay.ts` | Register machine replay with legality checks |
-| `bounds.ts` | Lower-bound and exact-minimum calculations |
-| `analyse.ts` | Per-puzzle analysis (`analysePuzzle`), summary construction (`makeAnalysis`, `summarise`) and export shaping |
-| `types.ts` | Shared data model |
-| `index.ts` | Public exports |
-
-Summary rows carry optional `family` and `tier` labels through to the UI when the uploaded puzzles file includes practice-set metadata.
-
-## Source map
-
-```
-src/
-  App.tsx                  shell: sidebar, top bar, hash router, command list
-  theme.tsx                in-memory dark / Daybreak provider
-  store.tsx                worker store, lazy per-puzzle analysis, export, compare
-  worker/analysis.worker.ts
-  engine/                  CSV, parsing, replay, bounds, analysis and summary
-  index.css                Aurora tokens, themes, glass/panel/table/graph styles
-  components/
-    Badges.tsx             FamilyBadge, TierBadge, MetaBadges
-    Charts.tsx             Histogram, DotPlot, CostBars (Recharts)
-    CommandPalette.tsx     cmdk dialog
-    FileDrop.tsx           file pickers + demo loader
-    Kpi.tsx                KPI tile
-    TargetGraph / Structure / ProgramStream / ReuseMatrix   custom visualisations
-    ui/                    shadcn/ui (Radix Nova) primitives
-  pages/                   Land, Overview, Puzzle, Compare, Handbook, Glossary, Privacy
-  lib/                     format, download, netwatch, utils
-public/demo/               bundled demo CSVs
-assets/overview.png        overview screenshot used in this README
-vercel.json                Vercel deployment configuration
-```
+Santa Lens is a self-contained Vite + React + TypeScript application. Its deterministic analysis engine lives in `src/engine/` and handles CSV parsing, submission and puzzle parsing, register-machine replay, lower-bound and exact-minimum calculations, per-puzzle analysis, summary construction and export shaping. All analysis executes off the main thread so the interface stays responsive on large puzzle sets.
