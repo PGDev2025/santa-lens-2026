@@ -4,6 +4,8 @@ A local-first submission lens for the **Santa 2026 Elf Calculator** challenge. D
 
 Santa Lens is a self-contained Vite + React + TypeScript app. Its analysis engine lives inside the project at `src/engine/`, so there is no external package or workspace link to set up.
 
+![Santa Lens overview — Aurora Observatory](assets/overview.png)
+
 ## Run
 
 ```bash
@@ -46,6 +48,27 @@ The landing page includes a **Try the demo dataset** shortcut that loads `public
 - `src/lib/netwatch.ts` wraps `fetch` / `XMLHttpRequest` with a request counter so the Privacy page can show live outbound requests. Loading the bundled demo files counts; analysing local files does not.
 - Clearing the session (sidebar footer) terminates both workers, drops all in-memory state and returns to `#/`.
 
+## Deploy on Vercel
+
+`vercel.json` pins the Vite build: `npm install`, `npm run build`, output `dist`.
+
+### Dashboard
+
+1. Import the repository at `https://vercel.com/new`.
+2. Set **Root Directory** to `Santa-Lens-v1`.
+3. Keep **Framework Preset** as `Vite`; install, build and output settings come from `vercel.json`.
+4. Use **Node.js 22.x** (Project Settings → General) and click **Deploy**.
+
+All routes use the URL hash (`#/...`), so no SPA rewrites are needed. Demo files under `public/demo/` are copied to `dist/demo/`.
+
+### CLI
+
+```powershell
+cd Santa-Lens-v1
+npx vercel login
+npx vercel --prod
+```
+
 ## Analysis engine
 
 `src/engine/` contains the deterministic TypeScript implementation used by the worker and UI:
@@ -83,4 +106,6 @@ src/
   pages/                   Land, Overview, Puzzle, Compare, Handbook, Glossary, Privacy
   lib/                     format, download, netwatch, utils
 public/demo/               bundled demo CSVs
+assets/overview.png        overview screenshot used in this README
+vercel.json                Vercel deployment configuration
 ```
