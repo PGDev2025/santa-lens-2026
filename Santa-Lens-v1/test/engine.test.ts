@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analysePuzzle, exactTargetMinimum, parseCsv, parsePuzzles, parseSubmission, replay, targetsLowerBound } from "../src/engine";
+import { analysePuzzle, exactTargetMinimum, makeAnalysis, parseCsv, parsePuzzles, parseSubmission, replay, summarise, targetsLowerBound } from "../src/engine";
 import type { RawPuzzle } from "../src/engine";
 
 const handbook: RawPuzzle = { id: "example_0001", starting: [3n], targets: [1n, 2n, 5n, 8n], valueLimit: 9n, registers: 48 };
@@ -89,6 +89,33 @@ describe("analysePuzzle", () => {
     const bad = analysePuzzle(pair, JSON.stringify([["/", 0, 1, 2]]));
     expect(bad.valid).toBe(false);
     expect(bad.error?.step).toBe(0);
+  });
+});
+
+describe("summaries hide partial lengths for invalid programs", () => {
+  it("reports null programLength when replay fails partway", () => {
+    const partial = analysePuzzle(pair, JSON.stringify([["+", 0, 1, 2], ["/", 0, 1, 3]]));
+    expect(partial.valid).toBe(false);
+    expect(partial.programLength).toBe(1); // instructions that ran before the error
+    const analysis = makeAnalysis([partial], {
+      toolVersion: "test",
+      formulasVersion: "test",
+      submissionName: "submission.csv",
+      puzzleSetName: "puzzles.csv",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
+    const summary = summarise(analysis, {
+      puzzleSetSize: 1,
+      submissionRows: 1,
+      analysed: 1,
+      invalid: 1,
+      unknownCount: 0,
+      unknownIds: [],
+      missingIds: 0,
+    });
+    expect(summary.rows[0].valid).toBe(false);
+    expect(summary.rows[0].programLength).toBeNull();
+    expect(summary.rows[0].error?.message).toMatch(/not exact/);
   });
 });
 

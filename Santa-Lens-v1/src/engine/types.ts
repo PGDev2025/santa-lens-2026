@@ -125,7 +125,8 @@ export interface PuzzleSummary {
   id: string;
   valid: boolean;
   error?: { step: number; message: string };
-  programLength: number;
+  /** null when the program is invalid: instructions run before the error are not a length */
+  programLength: number | null;
   targets: number;
   lb: string;
   headroom: number;

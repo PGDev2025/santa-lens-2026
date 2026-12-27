@@ -17,6 +17,8 @@ const RULES: [string, string][] = [
   ["4 · Limit at every step", "Intermediate values must also stay ≤ value_limit, even if a later instruction reduces them."],
   ["5 · Defined sources", "Source registers must be defined. An instruction may overwrite a starting register; both operands are read before writing, so destination may equal a source."],
   ["6 · Targets & repeats", "A target is covered when its value appears in any register (including at the start) and stays covered if overwritten. Repeated operands are allowed; every instruction counts, including ones after all targets are covered."],
+  ["7 · Program cell limit", "Santa Lens flags a program cell over 128 KiB (131,072 UTF-8 bytes of the submitted cell text). Kaggle's exact byte-counting rule is undocumented, so treat near-limit cells as approximate."],
+  ["8 · Duplicate ids", "If a submission repeats an id, Santa Lens keeps the first row and ignores later ones (and reports an issue). Kaggle's handling of repeated ids is undocumented, so this rule is an assumption."],
 ];
 
 const FAMILIES = ["independent", "shared", "multiplicative", "mixed", "tiny"] as const;

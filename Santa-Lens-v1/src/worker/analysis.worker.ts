@@ -80,7 +80,7 @@ const cache = new Map<string, PuzzleAnalysis>();
             id: p.id,
             valid: p.valid,
             error: p.error,
-            programLength: p.programLength,
+            programLength: p.valid ? p.programLength : null,
             lb: p.lb.toString(),
             headroom: p.headroom,
             stats: p.stats,

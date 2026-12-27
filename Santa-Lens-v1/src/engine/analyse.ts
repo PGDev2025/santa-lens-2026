@@ -229,7 +229,7 @@ export function summarise(a: Analysis, coverage: AnalysisSummary["coverage"]): A
       id: p.id,
       valid: p.valid,
       error: p.error,
-      programLength: p.programLength,
+      programLength: p.valid ? p.programLength : null,
       targets: p.stats.targets,
       lb: p.lb.toString(),
       headroom: p.headroom,

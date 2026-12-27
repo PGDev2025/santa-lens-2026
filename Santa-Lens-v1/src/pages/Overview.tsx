@@ -8,7 +8,7 @@ import { Kpi } from "@/components/Kpi";
 import { FamilyBadge, MetaBadges, TierBadge, countBy } from "@/components/Badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Coverage } from "@/engine";
+import type { Coverage, PuzzleSummary } from "@/engine";
 
 const Histogram = lazy(() => import("@/components/Histogram"));
 const ChartFallback = () => <div className="empty" style={{ height: 150 }}>Loading chart…</div>;
@@ -35,12 +35,20 @@ export default function Overview() {
   const rows = useMemo(() => {
     if (!sm) return [];
     const r = sm.rows.filter((p) => !q || p.id.toLowerCase().includes(q.trim().toLowerCase()));
+    // Invalid programs have no program length, so numeric sorts keep them below valid ones.
+    const validFirst = (x: (typeof r)[number], y: (typeof r)[number]) =>
+      x.valid === y.valid ? 0 : x.valid ? -1 : 1;
     const by: Record<SortKey, (x: (typeof r)[number], y: (typeof r)[number]) => number> = {
       id: (x, y) => x.id.localeCompare(y.id),
-      headroom: (x, y) => y.headroom - x.headroom,
-      score: (x, y) => y.programLength - x.programLength,
-      sharing: (x, y) => y.sharing - x.sharing,
-      density: (x, y) => y.programLength / Math.max(1, y.targets) - x.programLength / Math.max(1, x.targets),
+      headroom: (x, y) => validFirst(x, y) || y.headroom - x.headroom || x.id.localeCompare(y.id),
+      score: (x, y) =>
+        validFirst(x, y) || (y.programLength ?? 0) - (x.programLength ?? 0) || x.id.localeCompare(y.id),
+      sharing: (x, y) => validFirst(x, y) || y.sharing - x.sharing || x.id.localeCompare(y.id),
+      density: (x, y) =>
+        validFirst(x, y) ||
+        (y.programLength === null ? 0 : y.programLength / Math.max(1, y.targets)) -
+          (x.programLength === null ? 0 : x.programLength / Math.max(1, x.targets)) ||
+        x.id.localeCompare(y.id),
     };
     return [...r].sort(by[sort]);
   }, [sm, q, sort]);
@@ -64,7 +72,9 @@ export default function Overview() {
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const safePage = Math.min(page, pages - 1);
   const slice = rows.slice(safePage * PAGE, safePage * PAGE + PAGE);
-  const valid = sm.rows.filter((p) => p.valid);
+  const valid = sm.rows.filter(
+    (p): p is PuzzleSummary & { programLength: number } => p.valid && p.programLength !== null
+  );
   const familyCounts = countBy(sm.rows, "family");
   const tierCounts = countBy(sm.rows, "tier");
   const hasMeta = familyCounts.length > 0 || tierCounts.length > 0;
@@ -278,11 +288,13 @@ export default function Overview() {
                           <MetaBadges family={p.family} tier={p.tier} className="gap-1" />
                         </td>
                       )}
-                      <td className="r num">{p.programLength}</td>
+                      <td className="r num">{p.programLength ?? "–"}</td>
                       <td className="r num">{p.targets}</td>
                       <td className="r num">{p.valid ? fmt(BigInt(p.lb)) : "–"}</td>
                       <td className="r num">{p.valid ? p.headroom : "–"}</td>
-                      <td className="r num">{(p.programLength / Math.max(1, p.targets)).toFixed(1)}</td>
+                      <td className="r num">
+                        {p.programLength === null ? "–" : (p.programLength / Math.max(1, p.targets)).toFixed(1)}
+                      </td>
                       <td>
                         {p.valid ? (
                           <div className="flex items-center gap-2">

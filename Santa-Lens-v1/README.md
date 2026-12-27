@@ -20,7 +20,7 @@ A local-first submission lens for the **Santa 2026 Elf Calculator** challenge. D
 
 **Read practice metadata.** When the puzzles file carries practice-set columns, puzzles and the Overview display `family` and `design_tier` badges. The `lower_bound` is computed from the target and starting-value sets so both datasets are treated identically. No puzzle values are hardcoded anywhere; everything comes from the files loaded at runtime.
 
-**Compare two submissions.** Load an optional second submission against the same puzzle set to see A/B totals, net delta, per-puzzle differences, sharing changes and coverage gaps.
+**Compare two submissions.** Load an optional second submission against the same puzzle set to see A/B totals, net delta on puzzles valid in both, per-puzzle differences, sharing changes and coverage gaps. Invalid programs are excluded from common totals and Δ and listed separately in the Coverage panel, never counted as zero-instruction programs.
 
 **Learn the rules in context.** A concise Handbook covers operations, registers, limits and submission shape; the Glossary defines every metric, family and tier; the Privacy page documents the local-first contract alongside live proof from the current session.
 
@@ -52,6 +52,13 @@ The interface is composed with shadcn/ui (Nova preset) and Tailwind CSS, using T
 - **No persistence, no telemetry.** No `localStorage`, `sessionStorage`, `IndexedDB` or cookies are written. Theme, sidebar and session state live in memory only and reset on reload.
 - The Privacy page reads live request, storage and cookie counters from the current tab so the contract can be checked directly.
 - Clearing the session terminates both workers, drops all in-memory state and returns to the landing page. Exporting JSON or CSV is the only way analysis data leaves the tab, and only on request.
+
+## Correctness notes
+
+- **Lower bound.** `lower_bound = len(set(targets) − set(starting_values))` is a trivial floor, not a reachable score; the interface labels it as such and explains theoretical headroom above it.
+- **Program cell size.** The 128 KiB (131,072-byte) limit is checked against the submitted program-cell text. Kaggle's exact byte counting is undocumented, so treat that check as approximate near the limit.
+- **Duplicate ids.** When a submission repeats an id, Santa Lens keeps the first row and ignores later ones, reporting an issue. Kaggle's treatment of repeated ids is undocumented, so this rule is an assumption.
+- **Test coverage.** Santa Lens has been exercised on files built from the frontier, mutations and synthetic cases; it has not yet been run on real public leaderboard notebook outputs, so unusual formats could still surface.
 
 ## Under the hood
 

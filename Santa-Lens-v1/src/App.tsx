@@ -170,7 +170,7 @@ function Shell() {
         id: `p-${p.id}`,
         group: "Puzzles",
         label: p.id,
-        hint: `${p.programLength} instr`,
+        hint: p.programLength === null ? "invalid" : `${p.programLength} instr`,
         run: () => navigate(`#/analysis/${p.id}`),
       })
     );

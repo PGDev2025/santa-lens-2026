@@ -4,6 +4,10 @@ import { FamilyBadge, TierBadge } from "@/components/Badges";
 const METRICS: [string, string][] = [
   ["Score", "Total number of instructions across all programs in the submission."],
   [
+    "Invalid program",
+    "A program that fails replay or never produces every target. Invalid puzzles are excluded from the score and from common-set Compare totals and Δ, and their instruction count is shown as “–”. Instructions that ran before the first error remain viewable in the program stream.",
+  ],
+  [
     "Build cost (cone)",
     "Number of instructions that must run before a target's value exists, i.e. the dependency closure of the instruction that first produces it.",
   ],

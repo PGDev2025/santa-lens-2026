@@ -117,7 +117,8 @@ export default function Puzzle({ id, tab, target }: { id: string; tab: string; t
             <TierBadge tier={p.tier} />
           </div>
           <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-            Puzzle {puzzleNumber(p.id)} · {p.targets.length} targets · {p.programLength} instructions · value limit{" "}
+            Puzzle {puzzleNumber(p.id)} · {p.targets.length} targets ·{" "}
+            {p.valid ? `${p.programLength} instructions` : "invalid program"} · value limit{" "}
             <span className="mono text-foreground/80">{fmt(p.valueLimit)}</span>
           </p>
         </div>
