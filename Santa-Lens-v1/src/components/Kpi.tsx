@@ -53,7 +53,7 @@ export function Kpi({
                 type="button"
                 aria-label={glossary ? `What is ${label}? Open glossary` : `About ${label}`}
                 onClick={() => glossary && navigate("#/glossary")}
-                className="grid size-3.5 cursor-help place-items-center rounded-full border border-border/90 text-muted-foreground/80 transition-colors hover:border-[var(--sl-accent-line)] hover:text-[var(--sl-accent)]"
+                className="grid size-3.5 cursor-help place-items-center rounded-full border border-border/90 text-muted-foreground transition-colors hover:border-[var(--sl-accent-line)] hover:text-[var(--sl-accent)]"
               >
                 <HelpCircle className="size-2.5" />
               </button>

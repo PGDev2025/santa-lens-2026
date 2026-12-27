@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import {
   BookOpen,
   CircleDot,
@@ -230,7 +230,7 @@ function Shell() {
         <span>{label}</span>
         {opts?.count && (
           <span
-            className="mono ml-auto shrink-0 text-[10px] text-sidebar-foreground/45 group-data-[collapsible=icon]:hidden"
+            className="mono ml-auto shrink-0 text-[10px] text-sidebar-foreground/75 group-data-[collapsible=icon]:hidden"
             title={opts.countTitle}
           >
             {opts.count}
@@ -260,7 +260,7 @@ function Shell() {
                 <span className="block truncate text-[14px] font-semibold leading-tight tracking-[-0.015em]">
                   santa lens
                 </span>
-                <span className="block truncate text-[9.5px] font-medium uppercase tracking-[0.17em] text-sidebar-foreground/50">
+                <span className="block truncate text-[9.5px] font-medium uppercase tracking-[0.17em] text-sidebar-foreground/75">
                   observatory
                 </span>
               </span>
@@ -269,7 +269,7 @@ function Shell() {
 
           <SidebarContent className="px-1 py-1">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/45">
+              <SidebarGroupLabel className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/75">
                 Navigate
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -290,7 +290,7 @@ function Shell() {
             </SidebarGroup>
 
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/45">
+              <SidebarGroupLabel className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/75">
                 Analyse
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -317,7 +317,7 @@ function Shell() {
 
             {route.name === "puzzle" && hasAnalysis && (
               <SidebarGroup>
-                <SidebarGroupLabel className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/45">
+                <SidebarGroupLabel className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/75">
                   Open puzzle
                 </SidebarGroupLabel>
                 <SidebarGroupContent>
@@ -335,7 +335,7 @@ function Shell() {
             )}
 
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/45">
+              <SidebarGroupLabel className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/75">
                 Reference
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -351,13 +351,13 @@ function Shell() {
           <SidebarFooter className="border-t border-sidebar-border/70 p-2.5">
             {hasAnalysis ? (
               <div className="space-y-1 group-data-[collapsible=icon]:hidden">
-                <div className="flex items-center gap-1.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/45">
+                <div className="flex items-center gap-1.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/75">
                   <Scale className="size-3" /> session · in memory
                 </div>
                 <div className="mono truncate text-[11.5px] text-sidebar-foreground/85" title={state.submissionName}>
                   {state.submissionName}
                 </div>
-                <div className="mono text-[10.5px] text-sidebar-foreground/55">
+                <div className="mono text-[10.5px] text-sidebar-foreground/75">
                   score {state.summary!.global.totalScore.toLocaleString("en-US")}
                 </div>
                 <button
@@ -366,14 +366,14 @@ function Shell() {
                     clear();
                     navigate("#/");
                   }}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-sidebar-border px-2 py-1.5 text-[11px] text-sidebar-foreground/70 transition-colors hover:border-[var(--sl-danger)]/50 hover:bg-[var(--sl-danger-soft)] hover:text-[var(--sl-danger)]"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-sidebar-border px-2 py-1.5 text-[11px] text-sidebar-foreground/80 transition-colors hover:border-[var(--sl-danger)]/50 hover:bg-[var(--sl-danger-soft)] hover:text-[var(--sl-danger)]"
                 >
                   <Trash2 className="size-3" /> Clear session
                 </button>
               </div>
             ) : (
               <div className="group-data-[collapsible=icon]:hidden">
-                <div className="text-[11px] leading-relaxed text-sidebar-foreground/55">
+                <div className="text-[11px] leading-relaxed text-sidebar-foreground/75">
                   Local-first analysis.
                   <br />
                   No upload, no cookies, no storage.
@@ -391,8 +391,8 @@ function Shell() {
             <Breadcrumb className="min-w-0">
               <BreadcrumbList className="flex-nowrap gap-1.5 text-[11.5px]">
                 {crumbs.map((c, i) => (
-                  <span key={`${c.label}-${i}`} className="contents">
-                    {i > 0 && <BreadcrumbSeparator className="text-muted-foreground/50" />}
+                  <Fragment key={`${c.label}-${i}`}>
+                    {i > 0 && <BreadcrumbSeparator className="text-muted-foreground/70" />}
                     <BreadcrumbItem className="min-w-0">
                       {c.href && i < crumbs.length - 1 ? (
                         <BreadcrumbLink href={c.href} className="mono truncate text-muted-foreground">
@@ -402,7 +402,7 @@ function Shell() {
                         <BreadcrumbPage className="mono truncate text-foreground">{c.label}</BreadcrumbPage>
                       )}
                     </BreadcrumbItem>
-                  </span>
+                  </Fragment>
                 ))}
               </BreadcrumbList>
             </Breadcrumb>

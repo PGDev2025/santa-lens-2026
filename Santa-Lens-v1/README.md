@@ -24,7 +24,7 @@ A local-first submission lens for the **Santa 2026 Elf Calculator** challenge. D
 
 **Learn the rules in context.** A concise Handbook covers operations, registers, limits and submission shape; the Glossary defines every metric, family and tier; the Privacy page documents the local-first contract alongside live proof from the current session.
 
-**Work quickly.** Drag and drop CSV files, try the built-in demo dataset, jump anywhere with the `⌘K` / `Ctrl+K` command palette, export an analysis or target table, and switch between the dark Aurora and light Daybreak themes.
+**Work quickly.** Drag and drop CSV files, try the built-in demo dataset (made-up toy puzzles with trivial programs, not competition rows), jump anywhere with the `⌘K` / `Ctrl+K` command palette, export an analysis or target table, and switch between the dark Aurora and light Daybreak themes.
 
 ## Pages
 
@@ -63,3 +63,7 @@ The interface is composed with shadcn/ui (Nova preset) and Tailwind CSS, using T
 ## Under the hood
 
 Santa Lens is a self-contained Vite + React + TypeScript application. Its deterministic analysis engine lives in `src/engine/` and handles CSV parsing, submission and puzzle parsing, register-machine replay, lower-bound and exact-minimum calculations, per-puzzle analysis, summary construction and export shaping. All analysis executes off the main thread so the interface stays responsive on large puzzle sets.
+
+## License
+
+MIT © 2026 PGDev2025. See the repository root [`LICENSE`](../LICENSE).

@@ -80,7 +80,7 @@ export default function Structure({ puzzle }: { puzzle: PuzzleAnalysis }) {
         <section className="panel">
           <div className="panel-head"><div className="panel-title">Register pressure</div><div className="panel-sub">live registers per instruction · peak {derived.maxLive} of 48</div></div>
           <div className="panel-body">
-            <svg viewBox={`0 0 ${W} ${H}`} width="100%">
+            <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Register pressure over instructions">
               {[0, 0.25, 0.5, 0.75, 1].map((f) => (
                 <g key={f}>
                   <line x1={padL} x2={W - 8} y1={padT + f * (H - padT - padB)} y2={padT + f * (H - padT - padB)} stroke="var(--border)" strokeDasharray="3 4" />
@@ -147,7 +147,7 @@ export default function Structure({ puzzle }: { puzzle: PuzzleAnalysis }) {
           <div className="panel-sub">each row is a register, each block a value living there</div>
         </div>
         <div className="panel-body">
-          <svg viewBox={`0 0 ${W} ${ganttH}`} width="100%">
+          <svg viewBox={`0 0 ${W} ${ganttH}`} width="100%" role="img" aria-label="Register occupancy timeline">
             {derived.rows.map((r, i) => (
               <g key={r}>
                 <text x={padL - 8} y={14 + i * rowH + 3.5} fontSize="9" textAnchor="end" fill="var(--sl-muted)" fontFamily="var(--font-mono)">r{r}</text>

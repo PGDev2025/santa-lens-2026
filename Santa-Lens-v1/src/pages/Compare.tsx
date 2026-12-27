@@ -112,7 +112,13 @@ function CompareIndex() {
               {improved} better · {regressed} worse · {equal} equal · click a row
             </div>
           </div>
-          <div className="panel-body flush" style={{ maxHeight: 620, overflowY: "auto" }}>
+          <div
+            className="panel-body flush table-scroll"
+            style={{ maxHeight: 620, overflowY: "auto" }}
+            tabIndex={0}
+            role="region"
+            aria-label="Per-puzzle delta table"
+          >
             <table className="table">
               <thead>
                 <tr>
@@ -246,7 +252,13 @@ function CompareIndex() {
                     </span>
                     <span className="pill target">{fmt(invalid.length)}</span>
                   </div>
-                  <div className="space-y-1" style={{ maxHeight: 208, overflowY: "auto" }}>
+                  <div
+                    className="space-y-1 table-scroll"
+                    style={{ maxHeight: 208, overflowY: "auto" }}
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Invalid programs"
+                  >
                     {invalid.map((r) => (
                       <button
                         key={r.id}
@@ -405,7 +417,7 @@ function ComparePuzzle({ id }: { id: string }) {
           </div>
         </div>
         <div className="panel-body flush">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto table-scroll" tabIndex={0} role="region" aria-label="Per-target comparison table">
             <table className="table">
               <thead>
                 <tr>

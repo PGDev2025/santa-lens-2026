@@ -48,11 +48,11 @@ export default function ReuseMatrix({ puzzle }: { puzzle: PuzzleAnalysis }) {
         <span className="hint">Hover a cell to trace its row and column.</span>
       </div>
 
-      <div className="matrix-scroll">
+      <div className="matrix-scroll" tabIndex={0} role="region" aria-label="Target reuse matrix">
         <table className="matrix" onMouseLeave={() => setHover(null)}>
           <thead>
             <tr>
-              <th />
+              <th><span className="sr-only">Build</span></th>
               {values.map((v, i) => (
                 <th key={i} className={hover?.c === i ? "col hl" : ""} style={{ height: 58, verticalAlign: "bottom" }} title={fmt(v)}>
                   <div style={{ transform: "rotate(-55deg)", transformOrigin: "bottom left", width: 12, whiteSpace: "nowrap", textAlign: "left" }}>

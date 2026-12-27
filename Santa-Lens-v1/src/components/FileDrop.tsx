@@ -80,7 +80,7 @@ function Slot({
         </div>
       </div>
       {compact && (
-        <span className="shrink-0 text-[10.5px] text-muted-foreground/80 transition-colors group-hover:text-[var(--sl-accent)]">
+        <span className="shrink-0 text-[10.5px] text-muted-foreground transition-colors group-hover:text-[var(--sl-accent)]">
           {file ? "replace" : "browse"}
         </span>
       )}

@@ -52,10 +52,10 @@ export default function ProgramStream({ puzzle }: { puzzle: PuzzleAnalysis }) {
             <button className="seg" style={{ padding: "5px 12px" }} onClick={() => setPlaying((p) => !p)}>
               {playing ? "❚❚ pause" : "▶ play"}
             </button>
-            <button className="seg" style={{ padding: "5px 10px" }} onClick={() => setStep(0)}>⏮</button>
-            <button className="seg" style={{ padding: "5px 10px" }} onClick={() => setStep((s) => Math.max(0, s - 1))}>‹</button>
-            <button className="seg" style={{ padding: "5px 10px" }} onClick={() => setStep((s) => Math.min(puzzle.programLength, s + 1))}>›</button>
-            <button className="seg" style={{ padding: "5px 10px" }} onClick={() => setStep(puzzle.programLength)}>⏭</button>
+            <button className="seg" style={{ padding: "5px 10px" }} aria-label="Jump to start" onClick={() => setStep(0)}>⏮</button>
+            <button className="seg" style={{ padding: "5px 10px" }} aria-label="Previous step" onClick={() => setStep((s) => Math.max(0, s - 1))}>‹</button>
+            <button className="seg" style={{ padding: "5px 10px" }} aria-label="Next step" onClick={() => setStep((s) => Math.min(puzzle.programLength, s + 1))}>›</button>
+            <button className="seg" style={{ padding: "5px 10px" }} aria-label="Jump to end" onClick={() => setStep(puzzle.programLength)}>⏭</button>
             <button
               className="seg"
               style={{ padding: "5px 10px" }}
@@ -70,6 +70,8 @@ export default function ProgramStream({ puzzle }: { puzzle: PuzzleAnalysis }) {
           <div className="slider-wrap">
             <input
               type="range"
+              aria-label="Playback position"
+              aria-valuetext={`Step ${step} of ${puzzle.programLength}`}
               min={0}
               max={puzzle.programLength}
               value={step}
@@ -88,7 +90,7 @@ export default function ProgramStream({ puzzle }: { puzzle: PuzzleAnalysis }) {
           </div>
         </div>
         <div className="panel-body flush">
-          <div className="prog-list" ref={listRef}>
+          <div className="prog-list" ref={listRef} tabIndex={0} role="region" aria-label="Instruction stream">
             <div className="prog-line prog-head">
               <span>step</span><span>instruction</span><span>evaluation</span>
             </div>

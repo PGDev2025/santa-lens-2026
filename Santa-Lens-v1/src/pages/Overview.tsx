@@ -209,6 +209,7 @@ export default function Overview() {
                 <Input
                   className="h-8 w-[150px] bg-card/60 pl-8 text-[12px]"
                   placeholder="Filter by id…"
+                  aria-label="Filter puzzles by id"
                   value={q}
                   onChange={(e) => {
                     setQ(e.target.value);
@@ -235,8 +236,9 @@ export default function Overview() {
             </div>
           </div>
           <div className="panel-body flush">
-            <div className="overflow-x-auto">
-              <table className="table">
+            {rows.length ? (
+              <div className="table-scroll overflow-x-auto" tabIndex={0} role="region" aria-label="Puzzle table">
+                <table className="table">
                 <thead>
                   <tr>
                     <th>Puzzle</th>
@@ -256,7 +258,9 @@ export default function Overview() {
                     <th className="r" title="reuse edges">
                       Edges
                     </th>
-                    <th style={{ width: 18 }} />
+                    <th style={{ width: 18 }}>
+                      <span className="sr-only">Open puzzle</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -313,19 +317,32 @@ export default function Overview() {
                       </td>
                     </tr>
                   ))}
-                  {!slice.length && (
-                    <tr>
-                      <td colSpan={hasMeta ? 11 : 10} className="!py-10 text-center text-muted-foreground">
-                        No puzzle matches “{q}”.
-                      </td>
-                    </tr>
-                  )}
                 </tbody>
               </table>
-            </div>
+              </div>
+            ) : (
+              <div className="empty" role="status">
+                <div className="mb-3">{q.trim() ? `No puzzles match “${q}”.` : "No puzzles in this analysis."}</div>
+                {q && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8"
+                    onClick={() => {
+                      setQ("");
+                      setPage(0);
+                    }}
+                  >
+                    Clear filter
+                  </Button>
+                )}
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-4 py-2.5">
               <span className="text-[11.5px] text-muted-foreground">
-                {rows.length} puzzles · page {safePage + 1} / {pages}
+                {rows.length
+                  ? `${rows.length} ${rows.length === 1 ? "puzzle" : "puzzles"} · page ${safePage + 1} / ${pages}`
+                  : `Showing 0 of ${sm.rows.length} puzzles`}
               </span>
               <div className="flex items-center gap-1.5">
                 <Button

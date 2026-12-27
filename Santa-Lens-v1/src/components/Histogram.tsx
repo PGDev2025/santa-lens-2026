@@ -71,6 +71,7 @@ export default function Histogram({
         config={config}
         className="aspect-auto w-full"
         style={{ height }}
+        role="img"
         aria-label={`Histogram over ${values.length} ${unit}`}
       >
         <BarChart data={data} margin={{ top: 10, right: 6, bottom: 2, left: -14 }} barCategoryGap={2}>

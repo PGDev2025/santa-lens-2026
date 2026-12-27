@@ -88,7 +88,7 @@ export default function Land() {
       </div>
 
       <div className="rise rise-3 mt-5 flex flex-wrap items-center justify-center gap-2">
-        <span className="mr-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground/80">What you get</span>
+        <span className="mr-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">What you get</span>
         {CAPABILITIES.map((x) => (
           <span className="pill" key={x}>
             {x}

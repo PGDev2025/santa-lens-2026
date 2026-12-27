@@ -83,12 +83,12 @@
   --card-foreground: #0a1a2f;
   --popover: #ffffff;
   --popover-foreground: #0a1a2f;
-  --primary: #0a8f68;
+  --primary: #077553;
   --primary-foreground: #f1fff9;
   --secondary: #e6eff9;
   --secondary-foreground: #10253f;
   --muted: #e9f1fa;
-  --muted-foreground: #526b88;
+  --muted-foreground: #4d6682;
   --accent: #dff4ec;
   --accent-foreground: #063b2b;
   --destructive: #c9354a;
@@ -103,7 +103,7 @@
   --radius: 0.85rem;
   --sidebar: #fbfdff;
   --sidebar-foreground: #0a1a2f;
-  --sidebar-primary: #0a8f68;
+  --sidebar-primary: #077553;
   --sidebar-primary-foreground: #f1fff9;
   --sidebar-accent: #e3f3ed;
   --sidebar-accent-foreground: #063b2b;
@@ -112,24 +112,24 @@
 
   --sl-ink: #0a1a2f;
   --sl-ink-2: #27405e;
-  --sl-muted: #526b88;
-  --sl-faint: #7b90aa;
+  --sl-muted: #4d6682;
+  --sl-faint: #566b85;
   --sl-line: rgba(11, 42, 74, 0.12);
   --sl-line-2: rgba(11, 42, 74, 0.22);
   --sl-panel: #ffffff;
   --sl-panel-2: #eff5fc;
   --sl-panel-3: #e2ecf7;
-  --sl-accent: #0a8f68;
+  --sl-accent: #077553;
   --sl-accent-soft: #e2f5ee;
   --sl-accent-line: #a9dcc9;
-  --sl-target: #a86a0f;
+  --sl-target: #8a5608;
   --sl-target-soft: #fdf2df;
   --sl-target-line: #e9c891;
-  --sl-info: #1668c9;
+  --sl-info: #0f5fb8;
   --sl-info-soft: #e6f0fd;
   --sl-info-line: #b0cef5;
-  --sl-violet: #7b5cd6;
-  --sl-danger: #c9354a;
+  --sl-violet: #6a49c7;
+  --sl-danger: #b32639;
   --sl-danger-soft: #fbe9ec;
 
   --aurora-glow-1: rgba(10, 143, 104, 0.16);
@@ -179,7 +179,7 @@
   --sl-ink: #e9f1fc;
   --sl-ink-2: #c2d4ea;
   --sl-muted: #8ea4c2;
-  --sl-faint: #6f86a6;
+  --sl-faint: #7b92b2;
   --sl-line: rgba(160, 195, 235, 0.14);
   --sl-line-2: rgba(160, 195, 235, 0.24);
   --sl-panel: #0a1524;
@@ -873,10 +873,21 @@
     background: var(--sl-target-soft);
   }
   .reg.undefined {
-    opacity: 0.42;
+    border-style: dashed;
+    background: transparent;
+  }
+  .reg.undefined .rv {
+    color: var(--sl-muted);
   }
 
   /* ---------------------------------------------------------------- reuse matrix */
+  .matrix-scroll:focus-visible,
+  .prog-list:focus-visible,
+  .table-scroll:focus-visible {
+    outline: 2px solid var(--sl-info);
+    outline-offset: -2px;
+  }
+
   .matrix-scroll {
     overflow: auto;
     max-width: 100%;
