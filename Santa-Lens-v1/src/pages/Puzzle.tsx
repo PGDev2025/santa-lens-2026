@@ -1,19 +1,26 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { usePuzzle, useStore } from "@/store";
 import { navigate } from "@/App";
 import { fmt, pct, puzzleNumber, short } from "@/lib/format";
 import { downloadBlob, toCsv } from "@/lib/download";
-import TargetGraph from "@/components/TargetGraph";
-import ReuseMatrix from "@/components/ReuseMatrix";
-import ProgramStream from "@/components/ProgramStream";
-import Structure from "@/components/Structure";
 import { CostBars } from "@/components/Charts";
 import { Kpi } from "@/components/Kpi";
 import { FamilyBadge, TierBadge } from "@/components/Badges";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { TargetAnalysis } from "@/engine";
+
+const TargetGraph = lazy(() => import("@/components/TargetGraph"));
+const ReuseMatrix = lazy(() => import("@/components/ReuseMatrix"));
+const ProgramStream = lazy(() => import("@/components/ProgramStream"));
+const Structure = lazy(() => import("@/components/Structure"));
+
+const TabLoading = ({ label }: { label: string }) => (
+  <div className="empty" style={{ minHeight: 180 }}>
+    Loading {label}…
+  </div>
+);
 
 const TABS = [
   ["targets", "Targets"],
@@ -139,7 +146,9 @@ export default function Puzzle({ id, tab, target }: { id: string; tab: string; t
               The instructions that ran before the violation. The error is the last row; use the slider to step through them.
             </span>
           </div>
-          <ProgramStream puzzle={p} />
+          <Suspense fallback={<TabLoading label="program" />}>
+            <ProgramStream puzzle={p} />
+          </Suspense>
         </div>
       ) : (
         <>
@@ -176,8 +185,8 @@ export default function Puzzle({ id, tab, target }: { id: string; tab: string; t
               label="Lower bound ≥"
               tone="gold"
               value={fmt(p.lb)}
-              help="Always-valid bound: targets not present in the starting registers."
-              sub={`headroom ${p.headroom}`}
+              help="Trivial floor: targets missing from the starting registers — e.g. 32 unique targets give a bound of 32. Each needs at least one instruction writing it, but the floor is not actually reachable."
+              sub={`theoretical headroom ${p.headroom}`}
             />
           </div>
 
@@ -301,7 +310,7 @@ export default function Puzzle({ id, tab, target }: { id: string; tab: string; t
                     <CostBars
                       items={[...p.targetsAnalysis]
                         .sort((a, b) => b.cost - a.cost)
-                        .map((t) => ({ label: short(t.value), a: t.own, b: t.shared }))}
+                        .map((t) => ({ label: short(t.value), title: fmt(t.value), a: t.own, b: t.shared }))}
                       bare
                     />
                   </div>
@@ -368,7 +377,9 @@ export default function Puzzle({ id, tab, target }: { id: string; tab: string; t
                       </div>
                     </div>
                     <div className="panel-body">
-                      <TargetGraph puzzle={p} target={active} />
+                      <Suspense fallback={<TabLoading label="build graph" />}>
+                        <TargetGraph puzzle={p} target={active} />
+                      </Suspense>
                     </div>
                   </section>
                 </div>
@@ -385,7 +396,9 @@ export default function Puzzle({ id, tab, target }: { id: string; tab: string; t
                     <div className="panel-sub">row's build contains column target</div>
                   </div>
                   <div className="panel-body">
-                    <ReuseMatrix puzzle={p} />
+                    <Suspense fallback={<TabLoading label="reuse matrix" />}>
+                      <ReuseMatrix puzzle={p} />
+                    </Suspense>
                   </div>
                 </section>
                 <section className="panel">
@@ -398,7 +411,7 @@ export default function Puzzle({ id, tab, target }: { id: string; tab: string; t
                         .sort((a, b) => b.usedBy.length - a.usedBy.length)
                         .filter((t) => t.usedBy.length > 0)
                         .slice(0, 14)
-                        .map((t) => ({ label: short(t.value), a: t.usedBy.length }))}
+                        .map((t) => ({ label: short(t.value), title: fmt(t.value), a: t.usedBy.length }))}
                     />
                     <div className="hint mt-2.5">Number of other targets whose build contains the target.</div>
                   </div>
@@ -407,10 +420,14 @@ export default function Puzzle({ id, tab, target }: { id: string; tab: string; t
             </TabsContent>
 
             <TabsContent value="program">
-              <ProgramStream puzzle={p} />
+              <Suspense fallback={<TabLoading label="program" />}>
+                <ProgramStream puzzle={p} />
+              </Suspense>
             </TabsContent>
             <TabsContent value="structure">
-              <Structure puzzle={p} />
+              <Suspense fallback={<TabLoading label="structure" />}>
+                <Structure puzzle={p} />
+              </Suspense>
             </TabsContent>
           </Tabs>
         </>

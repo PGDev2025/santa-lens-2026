@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import {
   BookOpen,
   CircleDot,
@@ -14,13 +14,6 @@ import {
 } from "lucide-react";
 import { StoreProvider, useStore } from "./store";
 import { ThemeProvider, useTheme } from "./theme";
-import Land from "./pages/Land";
-import Overview from "./pages/Overview";
-import Puzzle from "./pages/Puzzle";
-import Compare from "./pages/Compare";
-import Glossary from "./pages/Glossary";
-import Privacy from "./pages/Privacy";
-import Handbook from "./pages/Handbook";
 import CommandPalette, { type Command } from "./components/CommandPalette";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -50,6 +43,14 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 
+const Land = lazy(() => import("./pages/Land"));
+const Overview = lazy(() => import("./pages/Overview"));
+const Puzzle = lazy(() => import("./pages/Puzzle"));
+const Compare = lazy(() => import("./pages/Compare"));
+const Glossary = lazy(() => import("./pages/Glossary"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Handbook = lazy(() => import("./pages/Handbook"));
+
 export type Route =
   | { name: "land" }
   | { name: "analysis" }
@@ -71,10 +72,30 @@ export function parseHash(hash: string): Route {
   return { name: "land" };
 }
 
+/** The document is the scroll container; reset it plus any nested scroller. */
+function resetScroll() {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  const scroller = document.scrollingElement;
+  if (scroller) scroller.scrollTop = 0;
+  document.querySelector<HTMLElement>("[data-slot=sidebar-inset]")?.scrollTo(0, 0);
+}
+
 export function navigate(path: string) {
   window.location.hash = path;
-  document.querySelector("[data-slot=sidebar-inset]")?.scrollTo({ top: 0 });
-  window.scrollTo({ top: 0 });
+  resetScroll();
+}
+
+function PageFallback() {
+  return (
+    <div className="loading">
+      <div>
+        <div className="spinner" />
+        <div>Loading view…</div>
+      </div>
+    </div>
+  );
 }
 
 function BrandMark() {
@@ -91,6 +112,7 @@ function BrandMark() {
 }
 
 function Shell() {
+  const [hash, setHash] = useState(() => window.location.hash);
   const [rawRoute, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   const { state, clear } = useStore();
   const { theme, toggle } = useTheme();
@@ -109,11 +131,20 @@ function Shell() {
 
   useEffect(() => {
     const onHash = () => {
-      setRoute(parseHash(window.location.hash));
+      const next = window.location.hash;
+      setHash(next);
+      setRoute(parseHash(next));
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  // Every route/tab URL change starts at the top, including breadcrumb links and back/forward.
+  useLayoutEffect(() => {
+    resetScroll();
+    const raf = requestAnimationFrame(resetScroll);
+    return () => cancelAnimationFrame(raf);
+  }, [hash]);
 
   const hasAnalysis = !!state.summary;
   // Without a session, analysis/puzzle URLs fall back to the landing page (and its breadcrumb).
@@ -185,7 +216,7 @@ function Shell() {
     path: string,
     active: boolean,
     icon: ReactNode,
-    opts?: { count?: string; onSelect?: () => void; ariaKeyShortcuts?: string }
+    opts?: { count?: string; countTitle?: string; onSelect?: () => void; ariaKeyShortcuts?: string }
   ) => (
     <SidebarMenuItem>
       <SidebarMenuButton
@@ -198,7 +229,10 @@ function Shell() {
         {icon}
         <span>{label}</span>
         {opts?.count && (
-          <span className="mono ml-auto shrink-0 text-[10px] text-sidebar-foreground/45 group-data-[collapsible=icon]:hidden">
+          <span
+            className="mono ml-auto shrink-0 text-[10px] text-sidebar-foreground/45 group-data-[collapsible=icon]:hidden"
+            title={opts.countTitle}
+          >
             {opts.count}
           </span>
         )}
@@ -272,7 +306,10 @@ function Shell() {
                     "#/compare",
                     route.name === "compare",
                     <GitCompareArrows />,
-                    { count: state.compare ? "2" : undefined }
+                    {
+                      count: state.compare ? "A/B" : undefined,
+                      countTitle: "Compare loaded · submission A vs B",
+                    }
                   )}
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -404,7 +441,7 @@ function Shell() {
           </header>
 
           <div className="relative mx-auto w-full max-w-[1420px] flex-1 px-4 pb-24 pt-5 md:px-7 md:pt-6">
-            {page}
+            <Suspense fallback={<PageFallback />}>{page}</Suspense>
           </div>
         </SidebarInset>
       </SidebarProvider>

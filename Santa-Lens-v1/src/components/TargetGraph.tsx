@@ -146,7 +146,7 @@ export function buildGraph(p: PuzzleAnalysis, rootStep: number, hideBorrowed: bo
       n.y = (H - span) / 2 + i * DY;
     });
   });
-  const W = 32 + (layers.length - 1) * DX + CHIP_W + 240;
+  const W = 32 + (layers.length - 1) * DX + CHIP_W + 64;
   return { nodes: [...nodes.values()], layers, W, H };
 }
 
@@ -217,13 +217,30 @@ export default function TargetGraph({
 
   const elementH = Math.min(height, graph.H + 16);
 
+  const MIN_READABLE_K = 0.72;
   const defaultView: View = useMemo(() => {
-    // always open fitted to the whole graph; 1:1 is one click away
+    // Fit the whole graph when that stays readable. Otherwise open at a readable
+    // scale focused on the target root and its immediate ancestors; use the
+    // minimap, drag or the fit button to reach the rest.
     const fit = Math.min(box.w / graph.W, elementH / graph.H);
-    const k = Math.max(0.04, Math.min(1.25, fit));
+    if (fit >= MIN_READABLE_K) {
+      const k = Math.min(1.25, fit);
+      const w = box.w / k;
+      const h = elementH / k;
+      return { x: (graph.W - w) / 2, y: (graph.H - h) / 2, w, h };
+    }
+    const k = MIN_READABLE_K;
     const w = box.w / k;
     const h = elementH / k;
-    return { x: (graph.W - w) / 2, y: (graph.H - h) / 2, w, h };
+    const rootNode = graph.nodes.find((n) => n.kind === "root") ?? graph.nodes[0];
+    const focusX = rootNode ? rootNode.x + rootNode.w / 2 : graph.W;
+    const focusY = rootNode ? rootNode.y + CHIP_H / 2 : graph.H / 2;
+    return {
+      x: place(graph.W, w, focusX, 0.8),
+      y: place(graph.H, h, focusY, 0.5),
+      w,
+      h,
+    };
   }, [graph, box, elementH]);
 
   const view = vb ?? defaultView;
@@ -278,22 +295,30 @@ export default function TargetGraph({
   }, [selected, graph.nodes]);
 
   const sel = selected ? graph.nodes.find((n) => n.key === selected) : null;
+  const hoveredNode = hovered ? graph.nodes.find((n) => n.key === hovered) : null;
   const deep = graph.layers.length > 26;
 
   return (
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap", fontSize: 12.5 }}>
-        <button className="crumb-btn" onClick={() => setPath(path.slice(0, 1))}>target {short(path[0].value)}</button>
+        <button className="crumb-btn" title={fmt(path[0].value)} onClick={() => setPath(path.slice(0, 1))}>target {short(path[0].value)}</button>
         {path.slice(1).map((n, k) => (
           <span key={k} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
             <span style={{ color: "var(--sl-faint)" }}>›</span>
-            <button className="crumb-btn" onClick={() => setPath(path.slice(0, k + 2))}>{short(n.value)}</button>
+            <button className="crumb-btn" title={fmt(n.value)} onClick={() => setPath(path.slice(0, k + 2))}>{short(n.value)}</button>
           </span>
         ))}
         {path.length > 1 && <span className="pill info" style={{ marginLeft: 6 }}>{path.length - 1} level{path.length > 2 ? "s" : ""} deep</span>}
       </div>
 
       <div className="graph-shell" ref={shellRef}>
+        {hoveredNode && (
+          <div className="graph-readout mono" role="status">
+            {hoveredNode.instr ? `[${hoveredNode.instr.op}] ` : ""}
+            {fmt(hoveredNode.value)}
+            {hoveredNode.step != null ? ` · step ${hoveredNode.step}` : " · starting value"}
+          </div>
+        )}
         <div className="graph-tools">
           <button
             className="icon-btn"
@@ -317,7 +342,7 @@ export default function TargetGraph({
               const w = box.w / k, h = elementH / k;
               setVb({ x: (graph.W - w) / 2, y: (graph.H - h) / 2, w, h });
             }}
-            title="Fit to view"
+            title="Fit whole graph"
           >⤢</button>
         </div>
         <svg
@@ -471,7 +496,7 @@ export default function TargetGraph({
           <span><i style={{ background: "var(--node-mid)" }} /> intermediate</span>
         </div>
         <div className="muted" style={{ fontSize: 11.5 }}>
-          click a node to drill in · drag to pan · scroll to zoom · {graph.layers.length} layers · {graph.nodes.length} nodes
+          hover for full value · click a node to drill in · drag to pan · scroll to zoom · {graph.layers.length} layers · {graph.nodes.length} nodes
         </div>
       </div>
 

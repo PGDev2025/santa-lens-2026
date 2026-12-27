@@ -30,8 +30,14 @@ export default function ProgramStream({ puzzle }: { puzzle: PuzzleAnalysis }) {
   const last = step > 0 ? puzzle.instructions[step - 1] : null;
 
   useEffect(() => {
-    const el = listRef.current?.querySelector<HTMLElement>(".prog-line.on");
-    el?.scrollIntoView({ block: "nearest" });
+    // Keep the active row in view inside the scroll list without scrolling the page.
+    const container = listRef.current;
+    const el = container?.querySelector<HTMLElement>(".prog-line.on");
+    if (!container || !el) return;
+    const c = container.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (r.top < c.top) container.scrollTop -= c.top - r.top;
+    else if (r.bottom > c.bottom) container.scrollTop += r.bottom - c.bottom;
   }, [step]);
 
   return (

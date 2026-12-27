@@ -8,7 +8,7 @@ A local-first submission lens for the **Santa 2026 Elf Calculator** challenge. D
 
 **Replay and validate.** Every submitted program is executed instruction by instruction with full legality checks. Santa Lens reports whether each puzzle is valid, covers all targets, stays within the value limit and register rules, and surfaces grouped issues when something goes wrong.
 
-**Explain the score.** The Overview breaks the submission down into total score, lower bound, headroom, target-to-target reuse and multi-target serving. It pairs those headline numbers with a headroom histogram, instructions-per-target distribution, an instructions-versus-targets dot plot, and a filterable, sortable puzzle table.
+**Explain the score.** The Overview breaks the submission down into total score, the trivial lower bound (a floor that is not actually reachable), theoretical headroom above that floor, target-to-target reuse and multi-target serving. It pairs those headline numbers with a theoretical headroom histogram, instructions-per-target distribution, an instructions-versus-targets dot plot, and a filterable, sortable puzzle table.
 
 **Inspect every target.** Each puzzle opens into a dedicated lens:
 

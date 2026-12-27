@@ -1,14 +1,17 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
 import { useStore } from "@/store";
 import { navigate } from "@/App";
 import { fmt, pct } from "@/lib/format";
-import { DotPlot, Histogram } from "@/components/Charts";
+import { DotPlot } from "@/components/Charts";
 import { Kpi } from "@/components/Kpi";
 import { FamilyBadge, MetaBadges, TierBadge, countBy } from "@/components/Badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Coverage } from "@/engine";
+
+const Histogram = lazy(() => import("@/components/Histogram"));
+const ChartFallback = () => <div className="empty" style={{ height: 150 }}>Loading chart…</div>;
 
 const PAGE = 40;
 
@@ -17,7 +20,7 @@ const SORTS = [
   ["density", "instr/target"],
   ["score", "instructions"],
   ["sharing", "reuse"],
-  ["headroom", "headroom"],
+  ["headroom", "above floor"],
 ] as const;
 
 type SortKey = (typeof SORTS)[number][0];
@@ -128,15 +131,15 @@ export default function Overview() {
           label="Lower bound ≥"
           tone="gold"
           value={fmt(g.potential)}
-          help="Always-valid but trivial: Σ |targets − starting values| over valid puzzles. No one can reach it."
-          sub="Σ |targets − starting|"
+          help="Trivial floor: Σ |targets − starting values| over valid puzzles. Each target missing from the starting registers needs at least one instruction writing it — e.g. 32 unique targets mean a floor of 32 — but that floor is not actually reachable."
+          sub="trivial floor · not reachable"
         />
         <Kpi
-          label="Headroom"
+          label="Theoretical headroom"
           tone="violet"
           value={fmt(g.headroom)}
-          help="Instructions minus a trivial lower bound (Σ |targets − starting|). That floor is not reachable, so real headroom is unknown."
-          sub={`${pct(g.totalScore ? g.headroom / g.totalScore : 0)} of the score`}
+          help="Instructions above the trivial floor (instructions − lower bound). The floor counts targets missing from the starting registers (e.g. 32 unique targets ⇒ 32) and is not actually reachable — each target needs its own instruction, plus helper values — so this is a theoretical ceiling on savings, not real headroom."
+          sub={`above trivial floor · ${pct(g.totalScore ? g.headroom / g.totalScore : 0)} of the score`}
         />
         <Kpi
           label="Target-to-target reuse"
@@ -233,8 +236,8 @@ export default function Overview() {
                     <th className="r" title="always-valid lower bound">
                       ≥ Bound
                     </th>
-                    <th className="r" title="instructions minus the bound">
-                      Headroom
+                    <th className="r" title="instructions above the trivial lower-bound floor (theoretical headroom; floor is not reachable)">
+                      Above floor
                     </th>
                     <th className="r" title="instructions per target: comparable across puzzles">
                       Instr/tgt
@@ -341,17 +344,19 @@ export default function Overview() {
         <div className="stack">
           <section className="panel">
             <div className="panel-head">
-              <div className="panel-title">Headroom distribution</div>
-              <div className="panel-sub">puzzles per bucket · instructions − bound</div>
+              <div className="panel-title">Theoretical headroom distribution</div>
+              <div className="panel-sub">puzzles per bucket · instructions above trivial floor</div>
             </div>
             <div className="panel-body">
               {valid.length ? (
-                <Histogram
-                  values={valid.map((p) => p.headroom)}
-                  bins={22}
-                  color="var(--sl-target)"
-                  xLabel={(v) => v.toFixed(0)}
-                />
+                <Suspense fallback={<ChartFallback />}>
+                  <Histogram
+                    values={valid.map((p) => p.headroom)}
+                    bins={22}
+                    color="var(--sl-target)"
+                    xLabel={(v) => v.toFixed(0)}
+                  />
+                </Suspense>
               ) : (
                 <div className="empty">No valid puzzles.</div>
               )}
@@ -364,12 +369,14 @@ export default function Overview() {
             </div>
             <div className="panel-body">
               {valid.length ? (
-                <Histogram
-                  values={valid.map((p) => p.programLength / Math.max(1, p.targets))}
-                  bins={22}
-                  color="var(--sl-info)"
-                  xLabel={(v) => v.toFixed(1)}
-                />
+                <Suspense fallback={<ChartFallback />}>
+                  <Histogram
+                    values={valid.map((p) => p.programLength / Math.max(1, p.targets))}
+                    bins={22}
+                    color="var(--sl-info)"
+                    xLabel={(v) => v.toFixed(1)}
+                  />
+                </Suspense>
               ) : (
                 <div className="empty">No valid puzzles.</div>
               )}

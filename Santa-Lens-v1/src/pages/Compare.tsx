@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { useComparePuzzle, usePuzzle, useStore } from "@/store";
 import { navigate } from "@/App";
 import { fmt, pct } from "@/lib/format";
-import { Histogram } from "@/components/Charts";
 import { Kpi } from "@/components/Kpi";
 import { Button } from "@/components/ui/button";
+
+const Histogram = lazy(() => import("@/components/Histogram"));
 
 export default function Compare({ id }: { id?: string }) {
   const { state } = useStore();
@@ -197,14 +198,18 @@ function CompareIndex() {
               <div className="panel-sub">B − A, common puzzles</div>
             </div>
             <div className="panel-body">
-              <Histogram
-                values={deltas}
-                bins={22}
-                color="var(--sl-accent)"
-                marker={{ value: 0, label: "no change" }}
-                xLabel={(v) => v.toFixed(0)}
-              />
-              <p className="hint mt-2.5">Bars left of the marker are puzzles where B uses fewer instructions.</p>
+              <Suspense fallback={<div className="empty" style={{ height: 150 }}>Loading chart…</div>}>
+                <Histogram
+                  values={deltas}
+                  bins={22}
+                  color="var(--sl-accent)"
+                  marker={{ value: 0, label: "no change" }}
+                  xLabel={(v) => v.toFixed(0)}
+                />
+              </Suspense>
+              <p className="hint mt-2.5">
+                The dashed marker is Δ 0 (no change). Bars left of it are puzzles where B uses fewer instructions.
+              </p>
             </div>
           </section>
           <section className="panel">

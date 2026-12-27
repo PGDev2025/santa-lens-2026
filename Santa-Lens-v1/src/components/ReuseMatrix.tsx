@@ -54,7 +54,7 @@ export default function ReuseMatrix({ puzzle }: { puzzle: PuzzleAnalysis }) {
             <tr>
               <th />
               {values.map((v, i) => (
-                <th key={i} className={hover?.c === i ? "col hl" : ""} style={{ height: 58, verticalAlign: "bottom" }}>
+                <th key={i} className={hover?.c === i ? "col hl" : ""} style={{ height: 58, verticalAlign: "bottom" }} title={fmt(v)}>
                   <div style={{ transform: "rotate(-55deg)", transformOrigin: "bottom left", width: 12, whiteSpace: "nowrap", textAlign: "left" }}>
                     {short(v)}
                   </div>
@@ -75,7 +75,7 @@ export default function ReuseMatrix({ puzzle }: { puzzle: PuzzleAnalysis }) {
                       key={c}
                       className={(r === c ? "self" : hit ? "hit" : "") + (cross ? " cross" : "") + (hover?.r === r && hover?.c === c ? " focus" : "")}
                       onMouseEnter={() => setHover({ r, c })}
-                      title={r === c ? fmt(v) : `${short(values[r])} ${hit ? "uses" : "does not use"} ${short(values[c])}`}
+                      title={r === c ? fmt(v) : `${fmt(values[r])} ${hit ? "uses" : "does not use"} ${fmt(values[c])}`}
                     />
                   );
                 })}
@@ -105,7 +105,7 @@ export default function ReuseMatrix({ puzzle }: { puzzle: PuzzleAnalysis }) {
       <div className="hint" style={{ marginTop: 8 }}>
         {hubValue !== undefined ? (
           <>
-            Strongest hub: <span className="mono" style={{ color: "var(--sl-target)" }}>{short(hubValue)}</span> is
+            Strongest hub: <span className="mono" style={{ color: "var(--sl-target)" }} title={fmt(hubValue)}>{short(hubValue)}</span> is
             reused by {maxCol} other target{maxCol === 1 ? "" : "s"}.
           </>
         ) : (

@@ -19,7 +19,10 @@ export default function Structure({ puzzle }: { puzzle: PuzzleAnalysis }) {
     for (const t of puzzle.targetsAnalysis) for (const s of t.cone) targetUse.set(s, (targetUse.get(s) ?? 0) + 1);
 
     const lifetimes = puzzle.instructions.map((_, k) => (lastUse[k] >= 0 ? lastUse[k] : k) - k);
-    const distinct = new Set(puzzle.instructions.map((i) => String(i.value))).size;
+    const distinctValues = new Set(puzzle.instructions.map((i) => String(i.value)));
+    const targetSet = new Set(puzzle.targets.map(String));
+    const distinct = distinctValues.size;
+    const helpers = [...distinctValues].filter((v) => !targetSet.has(v)).length;
     const shared = [...targetUse.values()].filter((c) => c > 1).length;
 
     // register occupancy segments
@@ -36,10 +39,9 @@ export default function Structure({ puzzle }: { puzzle: PuzzleAnalysis }) {
     for (let r = 0; r < 48; r++) if (regVal[r] !== null && open[r] >= 0) segs.push({ reg: r, from: open[r], to: n, value: regVal[r]! });
 
     const rows = [...new Set(segs.map((s) => s.reg))].sort((a, b) => a - b);
-    const targetSet = new Set(puzzle.targets.map(String));
 
     return {
-      lifetimes, distinct, shared,
+      lifetimes, distinct, helpers, shared,
       maxLive: Math.max(...puzzle.pressure, 0),
       maxNeeded: Math.max(...puzzle.pressureNeeded, 0),
       peakStep: puzzle.pressure.indexOf(Math.max(...puzzle.pressure, 0)),
@@ -67,7 +69,7 @@ export default function Structure({ puzzle }: { puzzle: PuzzleAnalysis }) {
   return (
     <div className="stack">
       <div className="kpis">
-        <div className="kpi"><div className="kpi-label">Helpers produced<button className="kpi-help" title="Distinct values the program computes." onClick={() => navigate("#/glossary")}>?</button></div><div className="kpi-value">{derived.distinct}</div><div className="kpi-sub">distinct values in the program</div></div>
+        <div className="kpi"><div className="kpi-label">Helpers produced<button className="kpi-help" title="Distinct values the program writes that are not targets: all distinct values minus target values." onClick={() => navigate("#/glossary")}>?</button></div><div className="kpi-value">{derived.helpers}</div><div className="kpi-sub">{derived.distinct} distinct values − {derived.distinct - derived.helpers} targets</div></div>
         <div className="kpi"><div className="kpi-label">Peak live<button className="kpi-help" title="Most registers live at once, counting values kept because they are targets." onClick={() => navigate("#/glossary")}>?</button></div><div className="kpi-value">{derived.maxLive}</div><div className="kpi-sub">{derived.maxNeeded} strictly needed · of 48</div></div>
         <div className="kpi"><div className="kpi-label">Mean live<button className="kpi-help" title="Average live registers per instruction." onClick={() => navigate("#/glossary")}>?</button></div><div className="kpi-value">{derived.meanLive.toFixed(1)}</div><div className="kpi-sub">registers over the run</div></div>
         <div className="kpi"><div className="kpi-label">Mean lifetime<button className="kpi-help" title="Steps between producing a value and its last use." onClick={() => navigate("#/glossary")}>?</button></div><div className="kpi-value">{derived.avgLife.toFixed(1)}</div><div className="kpi-sub">steps a value stays needed</div></div>

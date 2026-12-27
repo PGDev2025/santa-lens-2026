@@ -195,8 +195,8 @@ export default function Handbook() {
           </div>
           <div className="rounded-xl border border-border/70 bg-background/35 px-3.5 py-3 text-[12.5px] leading-relaxed text-muted-foreground">
             <span className="mono text-foreground/85">lower_bound = len(set(targets) − set(starting_values))</span> — a
-            loose lower bound, not guaranteed achievable. Santa Lens computes the same formula deterministically for
-            practice and scored puzzle files.
+            loose trivial floor, not actually reachable in practice. Santa Lens computes the same formula deterministically
+            for practice and scored puzzle files.
           </div>
         </div>
       </Section>

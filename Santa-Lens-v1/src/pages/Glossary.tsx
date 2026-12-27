@@ -23,11 +23,11 @@ const METRICS: [string, string][] = [
   ["Repeated instructions", "Extra instructions spent rebuilding a value that already exists: a value built three times counts as two."],
   [
     "Lower bound ≥",
-    "A value the optimal score cannot go below. The always-valid term is |targets − starting values| per puzzle: each new target needs at least one instruction that writes it. It is a floor, not an achievable score. Stronger terms appear only when proven.",
+    "A value the optimal score cannot go below. The always-valid term is |targets − starting values| per puzzle: each new target needs at least one instruction that writes it, so 32 unique targets missing from the starting registers mean a lower bound of 32. It is a floor, not an achievable score — one instruction writes one value, and helper values also cost instructions. Stronger terms appear only when proven.",
   ],
   [
-    "Headroom",
-    "Instructions minus a trivial lower bound. Because the floor is not reachable, this is a rough ceiling on possible improvement, not the real headroom.",
+    "Theoretical headroom",
+    "Instructions above the trivial lower-bound floor (instructions − lower bound). Because the floor is not actually reachable, this is an upper ceiling on possible savings, not real headroom.",
   ],
   [
     "Diagnostic (≈)",
@@ -120,7 +120,7 @@ export default function Glossary() {
         <div>
           <Row
             term="lower_bound"
-            def="Given in practice_puzzles.csv as len(set(targets) − set(starting_values)). Santa Lens recomputes the same formula deterministically for both practice and scored puzzle files. A loose lower bound, not guaranteed achievable."
+            def="Given in practice_puzzles.csv as len(set(targets) − set(starting_values)). Santa Lens recomputes the same formula deterministically for both practice and scored puzzle files. A loose floor, not actually reachable."
           />
           <Row
             term="family / design_tier"

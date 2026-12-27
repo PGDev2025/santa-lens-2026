@@ -720,6 +720,24 @@
     gap: 4px;
     z-index: 2;
   }
+  .graph-readout {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    max-width: calc(100% - 160px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: color-mix(in oklab, var(--sl-panel) 90%, transparent);
+    padding: 4px 8px;
+    font-size: 10.5px;
+    color: var(--sl-ink-2);
+    backdrop-filter: blur(8px);
+  }
   .minimap {
     display: block;
     width: 100%;
